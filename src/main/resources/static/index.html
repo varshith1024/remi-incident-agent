@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remi, the on-call agent that remembers</title>
+  <meta name="description" content="Remi finds how your team fixed a similar incident before, and learns from every new fix.">
+  <meta name="theme-color" content="#12041f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='5' width='28' height='22' rx='9' fill='%238a3ffc'/%3E%3Crect x='5' y='8' width='22' height='16' rx='7' fill='%2312041f'/%3E%3Crect x='10' y='12' width='4' height='8' rx='2' fill='%23fff'/%3E%3Crect x='18' y='12' width='4' height='8' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body data-mood="idle">
+
+  <!-- Background that changes colour with the robot's mood -->
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="app" id="app">
+
+    <!-- Left: incidents -->
+    <aside class="rail">
+      <header class="brand">
+        <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true">
+          <rect x="2" y="5" width="28" height="22" rx="9" fill="#8a3ffc"/><rect x="5" y="8" width="22" height="16" rx="7" fill="#12041f"/>
+          <rect class="brand-eye" x="10" y="12" width="4" height="8" rx="2" fill="#fff"/><rect class="brand-eye" x="18" y="12" width="4" height="8" rx="2" fill="#fff"/>
+        </svg>
+        <h1>Remi</h1>
+        <span class="status" id="server"><b></b><span>Connecting</span></span>
+      </header>
+
+      <div class="rail-body" id="rail-body">
+        <section class="pane" id="list-pane" aria-label="Incidents">
+          <div class="counts">
+            <div class="count"><span>Open</span><strong id="open-count">0</strong>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.6h6.2L9 22l9.6-12h-6.3z"/></svg></div>
+            <div class="count"><span>Resolved</span><strong id="done-count">0</strong>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1.4 14.2L6.5 12l1.6-1.6 2.5 2.5 5.4-5.4L17.6 9z"/></svg></div>
+          </div>
+          <ul class="incidents" id="incidents"></ul>
+          <button class="btn btn-light wide" id="open-report" type="button">Report an incident</button>
+        </section>
+
+        <form class="pane" id="report-pane" aria-label="Report an incident" inert>
+          <div class="form-head">
+            <h2>Report an incident</h2>
+            <button class="icon-btn" id="close-report" type="button" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="samples" id="samples" role="group" aria-label="Fill with a sample"></div>
+          <label>What is going wrong?<input name="title" required maxlength="200" autocomplete="off"></label>
+          <label>Service<input name="service" required maxlength="100" autocomplete="off"></label>
+          <fieldset class="severity">
+            <legend>Severity</legend>
+            <label><input type="radio" name="severity" value="LOW"><span>Low</span></label>
+            <label><input type="radio" name="severity" value="MEDIUM"><span>Medium</span></label>
+            <label><input type="radio" name="severity" value="HIGH" checked><span>High</span></label>
+            <label><input type="radio" name="severity" value="CRITICAL"><span>Critical</span></label>
+          </fieldset>
+          <label class="grow">Error logs<textarea name="logs" required maxlength="6000" spellcheck="false"></textarea></label>
+          <p class="form-error" id="report-error" role="alert"></p>
+          <button class="btn btn-light wide" type="submit">Report incident</button>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Middle: the robot -->
+    <main class="stage" id="stage">
+      <p class="speech" id="speech" aria-live="polite"></p>
+      <div class="ghost" id="ghost" aria-hidden="true"></div>
+      <div class="robot" id="robot"></div>
+      <ol class="activity" id="activity" aria-label="What Remi is doing"></ol>
+
+      <div class="controls" id="controls" inert>
+        <div class="switch" role="radiogroup" aria-label="Memory">
+          <span class="thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-memory="off" aria-checked="false">Without memory</button>
+          <button type="button" role="radio" data-memory="on" aria-checked="true">With memory</button>
+        </div>
+        <button class="btn btn-glow" id="investigate" type="button">Investigate</button>
+      </div>
+    </main>
+
+    <!-- Right: the selected incident -->
+    <section class="detail" id="detail" aria-label="Incident details" inert>
+      <div class="detail-scroll" id="detail-scroll"></div>
+    </section>
+  </div>
+
+  <!-- Both answers next to each other -->
+  <dialog class="compare" id="compare" aria-labelledby="compare-title">
+    <div class="form-head">
+      <h2 id="compare-title">Same incident, with and without memory</h2>
+      <button class="icon-btn" id="close-compare" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="compare-grid" id="compare-grid"></div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
