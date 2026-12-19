@@ -468,3 +468,20 @@ input:not([type=radio]):focus, textarea:focus { border-color: var(--orchid); bac
 .test-alert { align-self: center; margin-top: -4px; font-size: 14px; }
 
 .incident-meta > span:last-child { white-space: nowrap; }
+
+/* ---------- Fit the robot area on laptop screens ---------- */
+/* The stage is a size container, so these follow the space the robot really has. */
+.progress { top: 8px; right: 6px; zoom: .85; }
+.activity { text-shadow: 0 1px 14px rgb(20 4 40 / .9); }
+
+@container (max-width: 640px) {
+  .controls { gap: 6px; padding: 6px; }
+  .switch button { padding: 10px 12px; font-size: 14px; }
+  .controls .btn { padding: 10px 16px; font-size: 14px; }
+}
+@container (max-width: 400px) {
+  .controls { width: min(300px, calc(100% - 16px)); flex-wrap: wrap; border-radius: 30px; }
+  .switch, .controls .btn { width: 100%; }
+  .switch button { padding-inline: 4px; }
+  .activity { bottom: 132px; }
+}
