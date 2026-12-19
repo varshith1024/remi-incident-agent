@@ -18,12 +18,12 @@ public class KnowledgeController {
         this.hindsight = hindsight;
     }
 
-    @PostMapping
+        @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, String> save(@Valid @RequestBody KnowledgeRequest r) {
         boolean runbook = r.type() == KnowledgeRequest.Type.RUNBOOK;
 
-               String text = runbook
+        String text = runbook
                 ? """
                   Runbook "%s" for %s. When this problem happens, follow these steps:
                   %s
@@ -36,13 +36,15 @@ public class KnowledgeController {
         // Same type + service + title = same document, so importing it again updates it
         String documentId = (runbook ? "runbook-" : "postmortem-") + slug(r.service() + "-" + r.title());
 
-               hindsight.retain(text, runbook ? "runbook" : "postmortem",
+        hindsight.retain(text, runbook ? "runbook" : "postmortem",
                 r.happenedOn().atStartOfDay(ZoneOffset.UTC).toInstant(), documentId);
 
         return Map.of("message", runbook ? "Runbook saved to memory" : "Post-mortem saved to memory");
     }
-        // "Redis memory full" -> "redis-memory-full"
+
+    // "Redis memory full" -> "redis-memory-full"
     private String slug(String text) {
         return text.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
     }
+
 }

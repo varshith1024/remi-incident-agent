@@ -36,7 +36,7 @@ public class StatsService {
                 .filter(i -> i.getActualFix() != null)
                 .count();
 
-                int failed = all.stream()
+        int failed = all.stream()
                 .mapToInt(i -> countFailed(i.getAttempts()))
                 .sum();
 
@@ -56,6 +56,7 @@ public class StatsService {
         }
         return (int) text.lines().filter(line -> !line.isBlank()).count();
     }
+    
         // Each "DID NOT WORK" line is one failed fix Remi now warns about
     private int countFailed(String attempts) {
         if (attempts == null) {
