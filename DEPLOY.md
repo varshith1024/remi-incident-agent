@@ -28,7 +28,7 @@ Check the `git status` list before you commit. `.env` must **not** be in it. `.e
 | `HINDSIGHT_API_KEY` | Hindsight Cloud, Connect |
 | `GROQ_API_KEY` | console.groq.com, API Keys |
 
-Use an empty database. The app creates its own table.
+Use an empty database. The app creates its own tables.
 
 Neon shows one line like `postgresql://USER:PASSWORD@HOST/neondb?sslmode=require`. Split it into the three `INDB_` values. `INDB_URL` must start with `jdbc:postgresql://` and must not contain the user name or password.
 
@@ -48,6 +48,9 @@ Neon shows one line like `postgresql://USER:PASSWORD@HOST/neondb?sslmode=require
    | `HINDSIGHT_BANK_ID` | the name of your memory bank |
    | `GROQ_API_KEY` | from step 2 |
    | `GROQ_MODEL` | `openai/gpt-oss-120b` |
+   | `PUBLIC_URL` | your Render address, like `https://remi-incident-agent.onrender.com` |
+   | `ALERT_TOKEN` | a long random value (optional, turns on alerts) |
+   | `SLACK_WEBHOOK_URL` | your Slack incoming webhook (optional, turns on Slack) |
 
 4. Click **Deploy Web Service**, and wait until it is live. The first build takes several minutes.
 
