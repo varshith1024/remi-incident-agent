@@ -17,6 +17,8 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashMap;
+
 @Component
 public class HindsightClient {
 
@@ -45,12 +47,28 @@ public class HindsightClient {
                 .build();
     }
 
-    // Save a memory
+    
+       // Save a memory from a resolved incident
+       // Save a memory from a resolved incident
     public void retain(String content, Instant happenedAt) {
-        Map<String, Object> item = Map.of(
-                "content", content,
-                "context", "incident_report",
-                "timestamp", happenedAt.toString());
+        retain(content, "incident_report", happenedAt, null);
+    }
+
+    // Save a memory with its type: incident_report, postmortem or runbook
+    public void retain(String content, String context, Instant happenedAt) {
+        retain(content, context, happenedAt, null);
+    }
+
+    // Save a memory under a fixed document ID. Saving again with the same ID replaces the old
+    // version and its facts, so one incident or one runbook never turns into duplicates.
+    public void retain(String content, String context, Instant happenedAt, String documentId) {
+        Map<String, Object> item = new HashMap<>();
+        item.put("content", content);
+        item.put("context", context);
+        item.put("timestamp", happenedAt.toString());
+        if (documentId != null) {
+            item.put("document_id", documentId);
+        }
         try {
             restClient.post()
                     .uri("/v1/default/banks/{bank}/memories", bankId)

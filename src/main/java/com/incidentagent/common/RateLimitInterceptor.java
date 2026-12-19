@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class RateLimitInterceptor implements HandlerInterceptor {
 
-    private static final int PER_USER_LIMIT = 5;              // per IP
+    private static final int PER_USER_LIMIT = 10;              // per IP
     private static final long WINDOW_MS = 60 * 60 * 1000L;    // 1 hour
     private static final int DAILY_LIMIT = 80;                // whole app
 
@@ -52,7 +52,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             if (times.size() >= PER_USER_LIMIT) {
                 long freeAt = times.peekFirst() + WINDOW_MS; // oldest click + 1 hour
                 return reject(res, "You've used " + PER_USER_LIMIT
-                        + " investigations this hour. Try again at " + formatTime(freeAt) + ".");
+                        + " requests this hour. Try again at " + formatTime(freeAt) + ".");
             }
             times.addLast(now);
         }

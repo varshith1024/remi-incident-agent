@@ -2,6 +2,10 @@ package com.incidentagent.incident;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+
+
 
 @Entity
 @Table(name = "incidents")
@@ -45,6 +49,16 @@ public class Incident {
 
     private Boolean fixWorked;
 
+    
+    @Column(columnDefinition = "TEXT")
+    private String attempts; // every fix tried, one per line, oldest first
+
+    @Column(length = 200)
+    private String runbookUsed; // the runbook or post-mortem the answer followed
+
+    @Column(nullable = false, length = 20)
+    private String source = "MANUAL"; // MANUAL, or ALERT when monitoring created it
+
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
 
@@ -53,23 +67,35 @@ public class Incident {
     protected Incident() {}
 
     public Incident(String title, String service, Severity severity, String logs) {
+        this(title, service, severity, logs, "MANUAL");
+    }
+
+    public Incident(String title, String service, Severity severity, String logs, String source) {
         this.title = title;
         this.service = service;
         this.severity = severity;
         this.logs = logs;
+        this.source = source;
     }
 
-    // Step 3: saves the AI's answer
-    public void saveAnalysis(String rootCause, String suggestedFix, String memoriesUsed) {
+        // Saves the AI's answer
+    public void saveAnalysis(String rootCause, String suggestedFix, String memoriesUsed, String runbookUsed) {
         this.rootCause = rootCause;
         this.suggestedFix = suggestedFix;
         this.memoriesUsed = memoriesUsed;
+        this.runbookUsed = runbookUsed;
     }
 
-    // Step 4: saves the engineer's feedback
-    public void saveFeedback(String actualFix, boolean fixWorked) {
+    // Saves the engineer's feedback and adds it to the list of attempts, so failed fixes are kept
+    public void saveFeedback(String actualFix, boolean fixWorked, String conditions) {
         this.actualFix = actualFix;
         this.fixWorked = fixWorked;
+
+        String line = "- " + LocalDate.now(ZoneOffset.UTC) + ": " + actualFix
+                + ". Result: " + (fixWorked ? "WORKED" : "DID NOT WORK")
+                + (conditions == null || conditions.isBlank() ? "" : ". Applies when: " + conditions.trim());
+        this.attempts = attempts == null ? line : attempts + "\n" + line;
+
         if (fixWorked) {
             this.status = Status.RESOLVED;
             this.resolvedAt = Instant.now();
@@ -87,6 +113,9 @@ public class Incident {
     public String getMemoriesUsed() { return memoriesUsed; }
     public String getActualFix() { return actualFix; }
     public Boolean getFixWorked() { return fixWorked; }
+    public String getAttempts() { return attempts; }
+    public String getRunbookUsed() { return runbookUsed; }
+    public String getSource() { return source; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getResolvedAt() { return resolvedAt; }
 }

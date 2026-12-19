@@ -45,6 +45,11 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1.4 14.2L6.5 12l1.6-1.6 2.5 2.5 5.4-5.4L17.6 9z"/></svg></div>
           </div>
           <ul class="incidents" id="incidents"></ul>
+          <div class="rail-actions">
+            <button class="btn btn-quiet" id="play-demo" type="button">Play the demo</button>
+            <button class="btn btn-quiet" id="open-teach" type="button">Import docs</button>
+          </div>
+          <button class="link test-alert" id="test-alert" type="button">Send a test alert, like monitoring would</button>
           <button class="btn btn-light wide" id="open-report" type="button">Report an incident</button>
         </section>
 
@@ -78,6 +83,34 @@
       <div class="robot" id="robot"></div>
       <ol class="activity" id="activity" aria-label="What Remi is doing"></ol>
 
+      <!-- Proof that Remi improves: a small pill that opens into the numbers -->
+      <aside class="progress" id="progress" aria-label="How Remi is improving" hidden>
+        <button class="progress-toggle" id="progress-toggle" type="button" aria-expanded="false" aria-controls="progress-body">
+          <span class="progress-dot" aria-hidden="true"></span>
+          <span class="progress-title">Remi is getting better</span>
+          <strong class="progress-peek" id="stat-peek">0%</strong>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="progress-body" id="progress-body" inert>
+          <div class="progress-inner">
+            <div class="progress-hero" style="--i:0">
+              <strong id="stat-rate">0%</strong>
+              <span>of answers used past incidents</span>
+            </div>
+            <div class="progress-tiles" style="--i:1">
+              <div><strong id="stat-learned">0</strong><span>Fixes learned</span></div>
+              <div><strong id="stat-failed">0</strong><span>Failed fixes it warns about</span></div>
+            </div>
+            <div class="progress-chart-box" style="--i:2">
+              <h3>Memories used per investigation</h3>
+              <div class="progress-chart" id="progress-chart" aria-hidden="true"></div>
+              <p class="progress-axis"><span>Oldest</span><span>Newest</span></p>
+            </div>
+            <p class="progress-note" id="progress-note" style="--i:3"></p>
+          </div>
+        </div>
+      </aside>
+
       <div class="controls" id="controls" inert>
         <div class="switch" role="radiogroup" aria-label="Memory">
           <span class="thumb" aria-hidden="true"></span>
@@ -86,6 +119,14 @@
         </div>
         <button class="btn btn-glow" id="investigate" type="button">Investigate</button>
       </div>
+
+      <!-- Guided demo: captions at the bottom of the robot area -->
+      <div class="story" id="story" hidden>
+        <p class="story-step" id="story-step"></p>
+        <p class="story-text" id="story-text" aria-live="polite"></p>
+        <div class="story-bar" aria-hidden="true"><span id="story-fill"></span></div>
+        <button class="btn btn-quiet" id="story-skip" type="button">Skip demo</button>
+      </div>
     </main>
 
     <!-- Right: the selected incident -->
@@ -93,6 +134,32 @@
       <div class="detail-scroll" id="detail-scroll"></div>
     </section>
   </div>
+
+  <!-- Teach Remi from old post-mortems and runbooks -->
+  <dialog class="sheet" id="teach-dialog" aria-labelledby="teach-title">
+    <form id="teach-form">
+      <div class="form-head">
+        <h2 id="teach-title">Teach Remi from your docs</h2>
+        <button class="icon-btn" id="close-teach" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p class="sheet-sub">Paste an old post-mortem or runbook. Remi saves it to memory and uses it when a similar incident happens.</p>
+      <div class="samples" id="teach-samples" role="group" aria-label="Fill with a sample"></div>
+      <fieldset class="severity">
+        <legend>Type</legend>
+        <label><input type="radio" name="type" value="POSTMORTEM" checked><span>Post-mortem</span></label>
+        <label><input type="radio" name="type" value="RUNBOOK"><span>Runbook</span></label>
+      </fieldset>
+      <div class="sheet-row">
+        <label>Title<input name="title" required maxlength="150" autocomplete="off"></label>
+        <label>Service<input name="service" required maxlength="100" autocomplete="off"></label>
+      </div>
+      <label><span id="teach-date-label">When it happened</span><input type="date" name="happenedOn" required></label>
+      <label><span id="teach-content-label">What happened, the cause and the fix</span><textarea name="content" required maxlength="8000" rows="7" spellcheck="false"></textarea></label>
+      <p class="form-error" id="teach-error" role="alert"></p>
+      <button class="btn btn-light wide" type="submit">Save to memory</button>
+    </form>
+  </dialog>
 
   <!-- Both answers next to each other -->
   <dialog class="compare" id="compare" aria-labelledby="compare-title">
