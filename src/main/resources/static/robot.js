@@ -186,7 +186,13 @@ export function createRobot(container, { calm = false } = {}) {
     camera.lookAt(0, 0.02, 0);
     camera.updateProjectionMatrix();
   }
-  new ResizeObserver(resize).observe(container);
+  // Resize at most once per frame, so animations around the robot stay smooth
+  let resizePending = false;
+  new ResizeObserver(() => {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => { resizePending = false; resize(); });
+  }).observe(container);
   resize();
 
   let last = performance.now();
@@ -197,7 +203,7 @@ export function createRobot(container, { calm = false } = {}) {
     last = now;
     while (dt > 0.034) { stepOnly(0.016); dt -= 0.016; }
     update(dt);
-    requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
   }
   function stepOnly(dt) {
     for (const side of ['left', 'right']) for (const k in REST) joints[side][k].step(dt);
@@ -206,11 +212,14 @@ export function createRobot(container, { calm = false } = {}) {
     for (const k in FACE) joints.face[k].step(dt);
     time += dt;
   }
-  requestAnimationFrame(loop);
+  let frame = requestAnimationFrame(loop);
 
+  // Only one loop may ever run. Cancel the frozen one before starting again,
+  // or every tab switch would add another loop and slow the page down.
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running) { last = performance.now(); requestAnimationFrame(loop); }
+    cancelAnimationFrame(frame);
+    if (running) { last = performance.now(); frame = requestAnimationFrame(loop); }
   });
 
   return {
